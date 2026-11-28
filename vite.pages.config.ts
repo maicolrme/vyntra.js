@@ -14,9 +14,16 @@ const htmlEntries = (dir: string) =>
       ])
   )
 
+const repo = process.env.GITHUB_REPOSITORY?.split('/')[1]
+
+// Project pages are served from /<repo>/, so assets need that prefix in the
+// generated HTML. Local builds (and user pages) keep the root base.
+const base =
+  process.env.PAGES_BASE ||
+  (!repo || repo.endsWith('.github.io') ? '/' : `/${repo}/`)
+
 export default defineConfig({
-  // Relative URLs keep the build working under /<repo>/ on GitHub Pages.
-  base: './',
+  base,
   build: {
     outDir: 'site',
     rollupOptions: {

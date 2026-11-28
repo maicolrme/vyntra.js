@@ -393,56 +393,6 @@ This is also how Vue 1 worked. The trade-off here is that this approach is coupl
 
 `vyntra.js` evaluates the expressions using `new Function()`, which may be prohibited in strict CSP settings. There is no plan to provide a CSP build because it involves shipping an expression parser which defeats the purpose of being lightweight. If you have strict CSP requirements, you should probably use standard Vue and pre-compile the templates.
 
-## Publishing
-
-### unpkg / npm
-
-[unpkg](https://unpkg.com) does not require a separate upload: it serves the files published to the [npm registry](https://www.npmjs.com). The `name` and `unpkg` fields in `package.json` decide the URL.
-
-1. Install dependencies and generate `dist/`:
-
-   ```bash
-   pnpm install
-   pnpm build
-   ```
-
-2. Log in to npm and publish (the first publish makes the name public):
-
-   ```bash
-   npm login
-   npm publish --access public
-   ```
-
-3. The package is then available through unpkg:
-
-   - `https://unpkg.com/vyntra.js` → redirects to the file in the `unpkg` field
-   - `https://unpkg.com/vyntra.js@0.4.1/dist/vyntra.js.iife.js`
-   - `https://unpkg.com/vyntra.js@0.4.1/dist/vyntra.js.es.js`
-
-To publish a new version, update `version` (for example with `npm version patch`), run `pnpm build`, and publish again. `prepublishOnly` already builds automatically before every publish.
-
-> On Windows, if `npm publish` exits with code `3221225773` (`0xC0000409`) during the build, it is an OS-level crash in the old Vite/TypeScript `.cmd` shims under recent Node.js versions. `scripts/build.js` runs both tools in-process to avoid it. If `dist/` has already been generated, you can also publish it without running lifecycle scripts:
->
-> ```bash
-> npm publish --access public --ignore-scripts
-> ```
-
-### GitHub Pages
-
-The demo site is built from `index.html`, `examples/` and `tests/` with `vite.pages.config.ts` and deployed by `.github/workflows/pages.yml`.
-
-1. Push the repository to GitHub (`main` branch).
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment → Source**, select **GitHub Actions**.
-4. Push to `main` (or run the workflow manually from the **Actions** tab).
-
-The site will be published at `https://<user>.github.io/vyntra.js/`, in this case `https://maicolrme.github.io/vyntra.js/`. To test the production build locally:
-
-```bash
-pnpm build:pages
-npx serve site
-```
-
 ## License
 
 MIT
