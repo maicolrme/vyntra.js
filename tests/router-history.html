@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>vyntra.js — history router test</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; color: #0f172a; }
+      nav { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+      nav a { padding: 0.3rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; }
+      main { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; min-height: 50px; }
+      pre { background: #f1f5f9; padding: 0.75rem; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <div v-scope>
+      <nav>
+        <a id="link-home" v-link href="/router-history.html">home</a>
+        <a id="link-about" v-link href="/about">about</a>
+      </nav>
+      <main id="outlet" v-route></main>
+      <pre id="state">{{ $route.path }} | {{ $route.name || 'none' }}</pre>
+    </div>
+
+    <template id="home-view"><div id="view-home">history home</div></template>
+    <template id="about-view"><div id="view-about">history about</div></template>
+
+    <script type="module">
+      import { createApp, createRouter } from '../src'
+
+      const router = createRouter({
+        mode: 'history',
+        base: import.meta.env.BASE_URL + 'tests/',
+        routes: [
+          { path: '/router-history.html', name: 'home', template: '#home-view' },
+          { path: '/about', name: 'about', template: '#about-view' }
+        ]
+      })
+
+      createApp().use(router).mount()
+    </script>
+  </body>
+</html>

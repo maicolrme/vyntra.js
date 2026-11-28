@@ -1,10 +1,32 @@
-# vyntra.js
+<p align="center">
+  <a href="https://maicolrme.github.io/vyntra.js/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/maicolrme/vyntra.js/main/.github/assets/hero-dark.svg">
+      <img src="https://raw.githubusercontent.com/maicolrme/vyntra.js/main/.github/assets/hero-light.svg" alt="vyntra.js — Build less. Create more." width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/vyntra.js"><img alt="npm version" src="https://img.shields.io/npm/v/vyntra.js?color=3457d5"></a>
+  <a href="https://www.npmjs.com/package/vyntra.js"><img alt="license" src="https://img.shields.io/npm/l/vyntra.js?color=0f9d8a"></a>
+  <a href="https://maicolrme.github.io/vyntra.js/"><img alt="live demo" src="https://img.shields.io/badge/demo-live-3457d5"></a>
+  <a href="https://github.com/maicolrme/vyntra.js"><img alt="GitHub stars" src="https://img.shields.io/github/stars/maicolrme/vyntra.js?style=social"></a>
+</p>
+
+<p align="center">
+  <a href="#usage">Usage</a> ·
+  <a href="#router-spa">Router</a> ·
+  <a href="https://github.com/maicolrme/vyntra.js/tree/main/examples">Examples</a> ·
+  <a href="https://maicolrme.github.io/vyntra.js/">Live demo</a> ·
+  <a href="https://unpkg.com/vyntra.js">unpkg</a>
+</p>
 
 `vyntra.js` is a lightweight, Vue-compatible library optimized for [progressive enhancement](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement). It provides the same template syntax and reactivity mental model as standard Vue. However, it is specifically optimized for "sprinkling" a small amount of interactions on an existing HTML page rendered by a server framework. See more details on [how it differs from standard Vue](#comparison-with-standard-vue).
 
 > `vyntra.js` is inspired by [petite-vue](https://github.com/vuejs/petite-vue), the minimal Vue distribution created by Evan You. It follows the same DOM-first, progressive-enhancement approach.
 
-- Only ~6kb
+- ~7kb core, ~9kb with the SPA router included
 - Vue-compatible template syntax
 - DOM-based, mutates in place
 - Driven by `@vue/reactivity`
@@ -253,6 +275,78 @@ You can use the `reactive` method (re-exported from `@vue/reactivity`) to create
 </div>
 ```
 
+### Router (SPA)
+
+`vyntra.js` includes an optional router that keeps the DOM-first model: routes point to `<template>` elements and the matched view is rendered inside a `v-route` outlet.
+
+```html
+<script type="module">
+  import { createApp, createRouter } from 'https://unpkg.com/vyntra.js?module'
+
+  const router = createRouter({
+    mode: 'hash',
+    routes: [
+      { path: '/', name: 'home', template: '#home-view' },
+      {
+        path: '/users/:id',
+        name: 'user',
+        template: '#user-view',
+        setup: ({ params }) => ({ user: users[params.id] })
+      },
+      { path: '/old', redirect: '/' },
+      { path: '*', name: 'not-found', template: '#not-found-view' }
+    ],
+    scrollBehavior(to) {
+      return to.hash ? { el: to.hash } : { top: 0 }
+    }
+  })
+
+  router.beforeEach((to) => {
+    if (to.path === '/admin') return '/login'
+  })
+
+  createApp().use(router).mount()
+</script>
+
+<div v-scope>
+  <nav>
+    <a v-link href="#/">Home</a>
+    <a v-link href="#/users/1">User</a>
+  </nav>
+  <main v-route></main>
+</div>
+
+<template id="home-view">
+  <h1>Home</h1>
+</template>
+
+<template id="user-view">
+  <h1>User {{ $params.id }}</h1>
+  <p>{{ user.name }}</p>
+</template>
+```
+
+- `v-route` renders the current route. `v-link` intercepts internal links so navigation stays in the SPA.
+- A route `template` can be a `<template>` selector, an HTML string, or a function returning either (async functions are supported).
+- `setup()` receives `{ params, query, route }`; the returned object is available inside the view.
+- `$route` and `$router` are available everywhere. `$params` and `$query` are available inside route views.
+- Guards (`beforeEach`, `beforeEnter`) can return `false` to cancel or a path to redirect.
+- `meta.title` updates `document.title`. `meta` is available as `$route.meta`.
+- Routes are flat for now; nested route outlets are not supported yet.
+- Routes are matched in order: declare static paths before dynamic ones.
+
+Hash mode (`#/users/1`) works without any server configuration. History mode uses clean URLs, but requires a server fallback to `index.html`:
+
+```js
+createRouter({
+  mode: 'history',
+  base: '/my-app/',
+  routes
+})
+```
+
+On GitHub Pages, hash mode is recommended because deep links have no server-side fallback.
+
 ### Custom Directives
 
 Custom directives are also supported but with a different interface:
@@ -318,6 +412,7 @@ Check out the [examples directory](https://github.com/maicolrme/vyntra.js/tree/m
 
 - `v-scope`
 - `v-effect`
+- `v-route` & `v-link` with `createRouter()` (see [Router](#router-spa))
 - `@vue:mounted` & `@vue:unmounted` events
 
 ### Has Different Behavior

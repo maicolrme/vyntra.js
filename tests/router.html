@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>vyntra.js — router test</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; color: #0f172a; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+      nav a { padding: 0.3rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; }
+      main { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; min-height: 60px; }
+      pre { background: #f1f5f9; padding: 0.75rem; border-radius: 8px; }
+      button { margin: 0.25rem 0; }
+    </style>
+  </head>
+  <body>
+    <div v-scope>
+      <nav>
+        <a id="link-home" v-link href="#/">home</a>
+        <a id="link-about" v-link href="#/about">about</a>
+        <a id="link-user" v-link href="#/users/7?tab=info">user 7</a>
+        <a id="link-redirect" v-link href="#/old">redirect</a>
+        <a id="link-blocked" v-link href="#/blocked">blocked</a>
+        <a id="link-lazy" v-link href="#/lazy">lazy</a>
+        <a id="link-missing" v-link href="#/nope">missing</a>
+      </nav>
+
+      <main id="outlet" v-route></main>
+
+      <pre id="state">{{ $route.fullPath }} | {{ $route.name || 'none' }} | {{ $route.params.id || '-' }} | {{ $route.query.tab || '-' }}</pre>
+
+      <h3>Guards</h3>
+      <ul id="guards">
+        <li v-for="entry in guardLog" :key="entry">{{ entry }}</li>
+      </ul>
+
+      <h3>Programmatic navigation</h3>
+      <button id="push-async" @click="$router.push('/async')">push async route</button>
+      <button id="push-named" @click="$router.push({ name: 'user', params: { id: '9' }, query: { from: 'button' } })">push by name</button>
+      <button id="replace-home" @click="$router.replace('/')">replace home</button>
+      <button id="back" @click="$router.back()">back</button>
+      <button id="forward" @click="$router.forward()">forward</button>
+    </div>
+
+    <template id="home-view"><div id="view-home">home</div></template>
+    <template id="about-view"><div id="view-about">about</div></template>
+    <template id="user-view">
+      <div id="view-user">user {{ $params.id }} / query {{ $query.tab || $query.from || '-' }}</div>
+    </template>
+    <template id="async-view"><div id="view-async">{{ message }}</div></template>
+    <template id="not-found-view"><div id="view-404">not found</div></template>
+
+    <script type="module">
+      import { createApp, createRouter, reactive } from '../src'
+
+      const guardLog = reactive([])
+
+      const router = createRouter({
+        mode: 'hash',
+        routes: [
+          { path: '/', name: 'home', template: '#home-view' },
+          { path: '/about', name: 'about', template: '#about-view' },
+          { path: '/users/:id', name: 'user', template: '#user-view' },
+          {
+            path: '/async',
+            name: 'async',
+            template: '#async-view',
+            setup: async () => {
+              await new Promise((resolve) => setTimeout(resolve, 30))
+              return { message: 'async ready' }
+            }
+          },
+          {
+            path: '/lazy',
+            name: 'lazy',
+            template: () => '<div id="view-lazy">lazy view</div>'
+          },
+          { path: '/old', redirect: '/about' },
+          { path: '/blocked', name: 'blocked', template: '#about-view' },
+          { path: '*', name: 'not-found', template: '#not-found-view' }
+        ]
+      })
+
+      router.beforeEach((to, from) => {
+        guardLog.push(`${from.path} -> ${to.path}`)
+        if (to.path === '/blocked') return '/about'
+        return true
+      })
+
+      createApp({ guardLog }).use(router).mount()
+    </script>
+  </body>
+</html>

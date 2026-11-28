@@ -31,6 +31,7 @@ export const createApp = (initialData?: any) => {
   ctx.scope.$refs = Object.create(null)
 
   let rootBlocks: Block[]
+  const unmountHooks: (() => void)[] = []
 
   return {
     directive(name: string, def?: Directive) {
@@ -40,6 +41,21 @@ export const createApp = (initialData?: any) => {
       } else {
         return ctx.dirs[name]
       }
+    },
+
+    provide(key: string, value: any) {
+      ctx.scope[key] = value
+      return this
+    },
+
+    use(plugin: { install(app: any): void }) {
+      plugin.install(this)
+      return this
+    },
+
+    onUnmount(fn: () => void) {
+      unmountHooks.push(fn)
+      return this
     },
 
     mount(el?: string | Element | null) {
@@ -83,7 +99,10 @@ export const createApp = (initialData?: any) => {
     },
 
     unmount() {
-      rootBlocks.forEach((block) => block.teardown())
+      if (rootBlocks) {
+        rootBlocks.forEach((block) => block.teardown())
+      }
+      unmountHooks.splice(0).forEach((fn) => fn())
     }
   }
 }

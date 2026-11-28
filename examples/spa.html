@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vyntra.js — SPA router example</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --card: #f6f8fc;
+        --border: rgba(15, 23, 42, 0.1);
+        --text: #0f172a;
+        --muted: #5a6780;
+        --accent: #3457d5;
+        --accent-soft: rgba(52, 87, 213, 0.08);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.6;
+      }
+      .app { width: min(760px, calc(100% - 2.5rem)); margin: 0 auto; padding: 2.5rem 0 4rem; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 2rem; }
+      nav a {
+        padding: 0.45rem 0.75rem;
+        border-radius: 8px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      nav a:hover { background: var(--accent-soft); color: var(--text); }
+      nav a.active { background: var(--accent); color: #fff; }
+      main {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+        padding: 1.5rem;
+        min-height: 240px;
+      }
+      h1 { margin-top: 0; letter-spacing: -0.02em; }
+      button {
+        padding: 0.55rem 0.85rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--accent); background: var(--accent-soft); }
+      .state {
+        margin-top: 1.25rem;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.82rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" v-scope>
+      <nav>
+        <a v-link href="#/" :class="{ active: $route.name === 'home' }">Home</a>
+        <a v-link href="#/about" :class="{ active: $route.name === 'about' }">About</a>
+        <a v-link href="#/users/1" :class="{ active: $route.name === 'user' }">User 1</a>
+        <a v-link href="#/users/2?tab=posts">User 2 + query</a>
+        <a v-link href="#/old">Redirect</a>
+        <a v-link href="#/blocked">Blocked</a>
+        <a v-link href="#/missing">404</a>
+      </nav>
+
+      <main v-route></main>
+
+      <p class="state">
+        $route.fullPath = {{ $route.fullPath }} · name = {{ $route.name || 'not-found' }}
+      </p>
+    </div>
+
+    <template id="home-view">
+      <h1>Home</h1>
+      <p>
+        This is a single-page app driven by <code>vyntra.js</code>. Click the
+        links above: the URL changes, the view swaps, and no page reloads.
+      </p>
+      <p>
+        The current view is rendered inside <code>&lt;main v-route&gt;</code>.
+      </p>
+    </template>
+
+    <template id="about-view">
+      <h1>About</h1>
+      <p>
+        Routes are plain objects. Each one can provide a template, a
+        <code>setup()</code> function, metadata and guards.
+      </p>
+      <button @click="$router.push('/')">Go home with $router.push</button>
+    </template>
+
+    <template id="user-view">
+      <h1>User {{ $params.id }}</h1>
+      <p>{{ user.name }} — {{ user.role }}</p>
+      <p>Query <code>tab</code>: {{ $query.tab || 'none' }}</p>
+      <button @click="$router.push('/users/2?tab=posts')">Go to user 2</button>
+    </template>
+
+    <template id="not-found-view">
+      <h1>404</h1>
+      <p>No route matched <code>{{ $route.path }}</code>.</p>
+      <button @click="$router.push('/')">Back home</button>
+    </template>
+
+    <script type="module">
+      import { createApp, createRouter } from '../src'
+
+      const users = {
+        '1': { name: 'Ada Lovelace', role: 'Engineer' },
+        '2': { name: 'Grace Hopper', role: 'Admiral' }
+      }
+
+      const router = createRouter({
+        mode: 'hash',
+        routes: [
+          {
+            path: '/',
+            name: 'home',
+            template: '#home-view',
+            meta: { title: 'Home — vyntra.js SPA' }
+          },
+          {
+            path: '/about',
+            name: 'about',
+            template: '#about-view',
+            meta: { title: 'About — vyntra.js SPA' }
+          },
+          {
+            path: '/users/:id',
+            name: 'user',
+            template: '#user-view',
+            setup: ({ params }) => ({
+              user: users[params.id] || { name: 'Unknown', role: '—' }
+            }),
+            meta: { title: 'User — vyntra.js SPA' }
+          },
+          { path: '/old', redirect: '/' },
+          {
+            path: '*',
+            name: 'not-found',
+            template: '#not-found-view',
+            meta: { title: '404 — vyntra.js SPA' }
+          }
+        ],
+        scrollBehavior() {
+          return { top: 0 }
+        }
+      })
+
+      // Demo guard: /blocked always redirects to /about.
+      router.beforeEach((to) => {
+        if (to.path === '/blocked') return '/about'
+      })
+
+      createApp().use(router).mount()
+    </script>
+  </body>
+</html>
