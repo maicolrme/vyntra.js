@@ -421,6 +421,12 @@ This is also how Vue 1 worked. The trade-off here is that this approach is coupl
 
 To publish a new version, update `version` (for example with `npm version patch`), run `pnpm build`, and publish again. `prepublishOnly` already builds automatically before every publish.
 
+> On Windows, if `npm publish` exits with code `3221225773` (`0xC0000409`) during the build, it is an OS-level crash in the old Vite/TypeScript `.cmd` shims under recent Node.js versions. `scripts/build.js` runs both tools in-process to avoid it. If `dist/` has already been generated, you can also publish it without running lifecycle scripts:
+>
+> ```bash
+> npm publish --access public --ignore-scripts
+> ```
+
 ### GitHub Pages
 
 The demo site is built from `index.html`, `examples/` and `tests/` with `vite.pages.config.ts` and deployed by `.github/workflows/pages.yml`.
