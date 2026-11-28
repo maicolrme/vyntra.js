@@ -1,0 +1,56 @@
+{
+  "name": "vyntra.js",
+  "version": "0.4.1",
+  "description": "6kb Vue-compatible library optimized for progressive enhancement, inspired by petite-vue",
+  "files": [
+    "dist"
+  ],
+  "main": "dist/vyntra.js.umd.js",
+  "unpkg": "dist/vyntra.js.iife.js",
+  "jsdelivr": "dist/vyntra.js.iife.js",
+  "module": "./dist/vyntra.js.es.js",
+  "exports": {
+    ".": {
+      "import": "./dist/vyntra.js.es.js",
+      "require": "./dist/vyntra.js.umd.js"
+    }
+  },
+  "types": "./dist/types/index.d.ts",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc --emitDeclarationOnly --rootDir src --outDir dist/types",
+    "build:pages": "vite build --config vite.pages.config.ts",
+    "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s",
+    "release": "node scripts/release.js",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maicolrme/vyntra.js.git"
+  },
+  "keywords": [
+    "vue",
+    "progressive-enhancement"
+  ],
+  "author": "Evan You",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/maicolrme/vyntra.js/issues"
+  },
+  "homepage": "https://github.com/maicolrme/vyntra.js#readme",
+  "devDependencies": {
+    "@vue/reactivity": "^3.2.27",
+    "@vue/shared": "^3.2.27",
+    "chalk": "^4.1.1",
+    "conventional-changelog-cli": "^2.1.1",
+    "enquirer": "^2.3.6",
+    "execa": "^5.0.0",
+    "prettier": "^2.3.0",
+    "semver": "^7.3.5",
+    "typescript": "^4.4.3",
+    "vite": "^2.7.12"
+  }
+}
