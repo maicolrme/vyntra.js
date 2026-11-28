@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,19 +7,50 @@
       name="description"
       content="vyntra.js is a lightweight, Vue-compatible library for progressive enhancement, inspired by petite-vue."
     />
+    <meta id="theme-color" name="theme-color" content="#ffffff" />
     <title>vyntra.js — lightweight Vue-compatible reactivity</title>
+    <script>
+      // Apply the saved theme before paint to avoid a flash.
+      try {
+        var saved = localStorage.getItem('vyntra-theme')
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved
+        }
+      } catch (e) {}
+    </script>
     <style>
-      :root {
+      :root,
+      [data-theme="light"] {
+        color-scheme: light;
+        --bg: #ffffff;
+        --card: #f6f8fc;
+        --border: rgba(15, 23, 42, 0.1);
+        --text: #0f172a;
+        --muted: #5a6780;
+        --accent: #3457d5;
+        --accent-2: #0f9d8a;
+        --accent-soft: rgba(52, 87, 213, 0.08);
+        --on-accent: #ffffff;
+        --nav-bg: rgba(255, 255, 255, 0.82);
+        --glow-1: rgba(52, 87, 213, 0.12);
+        --glow-2: rgba(15, 157, 138, 0.1);
+        --radius: 14px;
+      }
+
+      [data-theme="dark"] {
         color-scheme: dark;
         --bg: #0b1020;
-        --bg-soft: #111832;
         --card: rgba(255, 255, 255, 0.04);
         --border: rgba(255, 255, 255, 0.1);
         --text: #e8ecf8;
         --muted: #9aa6c4;
         --accent: #7c9cff;
         --accent-2: #4ee1c1;
-        --radius: 14px;
+        --accent-soft: rgba(124, 156, 255, 0.1);
+        --on-accent: #0a0f1f;
+        --nav-bg: rgba(11, 16, 32, 0.8);
+        --glow-1: rgba(124, 156, 255, 0.22);
+        --glow-2: rgba(78, 225, 193, 0.12);
       }
 
       * {
@@ -37,10 +68,11 @@
           Helvetica, Arial, sans-serif;
         color: var(--text);
         background:
-          radial-gradient(900px 500px at 15% -10%, rgba(124, 156, 255, 0.22), transparent 60%),
-          radial-gradient(800px 500px at 100% 0%, rgba(78, 225, 193, 0.12), transparent 55%),
+          radial-gradient(900px 500px at 15% -10%, var(--glow-1), transparent 60%),
+          radial-gradient(800px 500px at 100% 0%, var(--glow-2), transparent 55%),
           var(--bg);
         line-height: 1.6;
+        transition: background-color 0.2s ease, color 0.2s ease;
       }
 
       a {
@@ -57,37 +89,101 @@
         margin: 0 auto;
       }
 
-      header {
-        padding: 4.5rem 0 3rem;
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid var(--border);
+        background: var(--nav-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
       }
 
-      .badge {
-        display: inline-flex;
+      .topbar .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 60px;
+        gap: 1rem;
+      }
+
+      .brand {
+        color: var(--text);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-size: 1rem;
+      }
+
+      .brand:hover {
+        text-decoration: none;
+      }
+
+      .nav-actions {
+        display: flex;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.35rem 0.8rem;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        background: var(--card);
-        color: var(--muted);
-        font-size: 0.82rem;
       }
 
-      .badge::before {
-        content: "";
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--accent-2);
-        box-shadow: 0 0 12px var(--accent-2);
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.45rem 0.7rem;
+        border-radius: 9px;
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .nav-link:hover {
+        text-decoration: none;
+        color: var(--text);
+        background: var(--accent-soft);
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      [data-theme="light"] .icon-sun,
+      [data-theme="dark"] .icon-moon {
+        display: none;
+      }
+
+      header {
+        padding: 4rem 0 3rem;
       }
 
       h1 {
-        margin: 1.1rem 0 0.75rem;
+        margin: 0 0 0.75rem;
         font-size: clamp(2.6rem, 7vw, 4.4rem);
         line-height: 1.05;
         letter-spacing: -0.04em;
-        background: linear-gradient(100deg, #ffffff 10%, var(--accent) 55%, var(--accent-2));
+        background: linear-gradient(
+          100deg,
+          var(--text) 8%,
+          var(--accent) 55%,
+          var(--accent-2)
+        );
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -118,20 +214,21 @@
         color: var(--text);
         font-weight: 600;
         font-size: 0.92rem;
-        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        transition: transform 0.15s ease, border-color 0.15s ease,
+          background 0.15s ease;
       }
 
       .btn:hover {
         text-decoration: none;
         transform: translateY(-1px);
-        border-color: rgba(124, 156, 255, 0.55);
-        background: rgba(124, 156, 255, 0.1);
+        border-color: var(--accent);
+        background: var(--accent-soft);
       }
 
       .btn.primary {
         border-color: transparent;
         background: linear-gradient(120deg, var(--accent), var(--accent-2));
-        color: #0a0f1f;
+        color: var(--on-accent);
       }
 
       .grid-2 {
@@ -150,7 +247,7 @@
       .card {
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+        background: var(--card);
         padding: 1.35rem;
         overflow: hidden;
       }
@@ -168,8 +265,9 @@
         padding: 1rem;
         overflow-x: auto;
         border-radius: 10px;
-        border: 1px solid var(--border);
-        background: rgba(3, 6, 16, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: #0b1224;
+        color: #e8ecf8;
         font-size: 0.84rem;
         line-height: 1.65;
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -178,7 +276,7 @@
       .tok-tag { color: #7c9cff; }
       .tok-attr { color: #4ee1c1; }
       .tok-str { color: #ffd479; }
-      .tok-com { color: #6b7694; }
+      .tok-com { color: #8b95b0; }
 
       .demo {
         display: flex;
@@ -211,7 +309,7 @@
         height: 44px;
         border-radius: 10px;
         border: 1px solid var(--border);
-        background: var(--card);
+        background: var(--bg);
         color: var(--text);
         font-size: 1.25rem;
         cursor: pointer;
@@ -219,8 +317,8 @@
       }
 
       .demo button:hover {
-        border-color: rgba(124, 156, 255, 0.55);
-        background: rgba(124, 156, 255, 0.12);
+        border-color: var(--accent);
+        background: var(--accent-soft);
       }
 
       .demo .hint {
@@ -264,14 +362,15 @@
         border-radius: 12px;
         background: var(--card);
         color: var(--text);
-        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        transition: transform 0.15s ease, border-color 0.15s ease,
+          background 0.15s ease;
       }
 
       .link-card:hover {
         text-decoration: none;
         transform: translateY(-2px);
-        border-color: rgba(124, 156, 255, 0.5);
-        background: rgba(124, 156, 255, 0.08);
+        border-color: var(--accent);
+        background: var(--accent-soft);
       }
 
       .link-card strong {
@@ -306,7 +405,7 @@
       .chip:hover {
         text-decoration: none;
         color: var(--text);
-        border-color: rgba(78, 225, 193, 0.5);
+        border-color: var(--accent-2);
       }
 
       footer {
@@ -327,8 +426,43 @@
     </style>
   </head>
   <body>
+    <nav class="topbar">
+      <div class="wrap">
+        <a class="brand" href="./">vyntra.js</a>
+        <div class="nav-actions">
+          <a
+            class="nav-link"
+            href="https://github.com/maicolrme/vyntra.js"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"
+              />
+            </svg>
+            GitHub
+          </a>
+          <button
+            id="theme-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="Switch to dark theme"
+            title="Toggle theme"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+
     <header class="wrap">
-      <span class="badge">Inspired by petite-vue</span>
       <h1>vyntra.js</h1>
       <p class="tagline">
         A ~6kb, Vue-compatible library for progressive enhancement. Walk the
@@ -443,6 +577,34 @@
         <a href="https://github.com/vuejs/petite-vue">petite-vue</a> by Evan You
       </span>
     </footer>
+
+    <script>
+      ;(function () {
+        var root = document.documentElement
+        var toggle = document.getElementById('theme-toggle')
+        var meta = document.getElementById('theme-color')
+
+        function apply(theme, persist) {
+          root.dataset.theme = theme
+          toggle.setAttribute(
+            'aria-label',
+            theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+          )
+          meta.setAttribute('content', theme === 'dark' ? '#0b1020' : '#ffffff')
+          if (persist) {
+            try {
+              localStorage.setItem('vyntra-theme', theme)
+            } catch (e) {}
+          }
+        }
+
+        apply(root.dataset.theme === 'dark' ? 'dark' : 'light', false)
+
+        toggle.addEventListener('click', function () {
+          apply(root.dataset.theme === 'dark' ? 'light' : 'dark', true)
+        })
+      })()
+    </script>
 
     <script type="module">
       import { createApp } from './src'
